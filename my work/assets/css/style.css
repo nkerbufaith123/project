@@ -1,0 +1,14 @@
+/* Custom styles */
+body {
+    padding-top: 60px;
+}
+
+.container {
+    max-width: 960px;
+}
+
+/* QR code responsiveness */
+.qr-code img {
+    max-width: 100%;
+    height: auto;
+}

@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - QR Attendance System</title>
+    <link rel="stylesheet" href="css/student_dashboard.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Open+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <i class="fas fa-qrcode"></i>
+            </div>
+            <span class="brand-name">QR Attendance</span>
+        </div>
+        
+        <div class="sidebar-profile">
+            <div class="profile-avatar">
+                <i class="fas fa-user"></i>
+            </div>
+            <div class="profile-info">
+                <h4 id="studentName">Student Name</h4>
+                <p id="studentMatricle">Matricle No.</p>
+            </div>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="#" class="nav-item active" data-section="dashboard">
+                <i class="fas fa-home"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="#" class="nav-item" data-section="scan">
+                <i class="fas fa-qrcode"></i>
+                <span>Scan QR</span>
+            </a>
+            <a href="#" class="nav-item" data-section="courses">
+                <i class="fas fa-book"></i>
+                <span>My Courses</span>
+            </a>
+            <a href="#" class="nav-item" data-section="history">
+                <i class="fas fa-history"></i>
+                <span>Attendance History</span>
+            </a>
+            <a href="#" class="nav-item" data-section="settings">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </a>
+            <a href="php/logout.php" class="nav-item logout">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Top Header -->
+        <header class="top-header">
+            <div class="header-left">
+                <button class="menu-toggle" onclick="toggleSidebar()">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h2 id="pageTitle">Dashboard</h2>
+            </div>
+            <div class="header-right">
+                <div class="header-date">
+                    <i class="fas fa-calendar"></i>
+                    <span id="currentDate">Loading...</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard Section -->
+        <div class="content" id="dashboardSection">
+            <!-- Welcome Banner -->
+            <div class="welcome-banner">
+                <div class="welcome-content">
+                    <h1>Welcome, <span id="welcomeName">Student</span>!</h1>
+                    <p>Scan QR codes to mark your attendance for classes.</p>
+                </div>
+                <div class="welcome-icon">
+                    <i class="fas fa-qrcode"></i>
+                </div>
+            </div>
+
+            <!-- Quick Scan Button -->
+            <div class="quick-scan-card">
+                <div class="scan-info">
+                    <h3><i class="fas fa-camera"></i> Quick Scan</h3>
+                    <p>Scan the QR code provided by your lecturer to mark attendance</p>
+                </div>
+                <button class="btn-scan" onclick="goToScan()">
+                    <i class="fas fa-qrcode"></i>
+                    Start Scanning
+                </button>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon courses">
+                        <i class="fas fa-book"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalCourses">0</h3>
+                        <p>Enrolled Courses</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon present">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="presentCount">0</h3>
+                        <p>Present</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon absent">
+                        <i class="fas fa-times-circle"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="absentCount">0</h3>
+                        <p>Absent</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon percentage">
+                        <i class="fas fa-percentage"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="attendancePercentage">0%</h3>
+                        <p>Attendance Rate</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Attendance -->
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-clock"></i> Recent Attendance</h3>
+                    <button class="view-all-btn" onclick="showSection('history')">View All</button>
+                </div>
+                <div class="card-body" id="recentAttendance">
+                    <div class="loading-state">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <p>Loading...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scan QR Section -->
+        <div class="content" id="scanSection" style="display: none;">
+            <div class="section-header">
+                <h3>Scan QR Code</h3>
+            </div>
+            
+            <div class="scanner-container">
+                <div class="scanner-card">
+                    <div class="scanner-preview" id="scannerPreview">
+                        <div class="scanner-placeholder">
+                            <i class="fas fa-camera"></i>
+                            <p>Camera preview will appear here</p>
+                        </div>
+                        <video id="videoElement" autoplay playsinline style="display: none;"></video>
+                        <canvas id="canvasElement" style="display: none;"></canvas>
+                    </div>
+                    
+                    <div class="scanner-controls">
+                        <button class="btn-scan-large" id="startScanBtn" onclick="startScanner()">
+                            <i class="fas fa-camera"></i>
+                            Start Camera
+                        </button>
+                        <button class="btn-stop" id="stopScanBtn" onclick="stopScanner()" style="display: none;">
+                            <i class="fas fa-stop"></i>
+                            Stop Camera
+                        </button>
+                    </div>
+                    
+                    <div class="scanner-status" id="scannerStatus">
+                        <p>Click "Start Camera" to begin scanning</p>
+                    </div>
+                </div>
+                
+                <!-- Manual Input -->
+                <div class="manual-input-card">
+                    <h4><i class="fas fa-keyboard"></i> Or Enter QR Data Manually</h4>
+                    <div class="form-group">
+                        <textarea id="manualQRInput" placeholder="Paste QR code data here..." rows="4"></textarea>
+                    </div>
+                    <button class="btn-primary" onclick="submitManualQR()">
+                        <i class="fas fa-check"></i>
+                        Mark Attendance
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Scan Result -->
+            <div class="scan-result" id="scanResult" style="display: none;">
+                <div class="result-card" id="resultCard">
+                    <div class="result-icon success" id="resultIcon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <h3 id="resultTitle">Attendance Marked!</h3>
+                    <div class="result-details">
+                        <p><strong>Course:</strong> <span id="resultCourse">-</span></p>
+                        <p><strong>Department:</strong> <span id="resultDepartment">-</span></p>
+                        <p><strong>Student:</strong> <span id="resultStudent">-</span></p>
+                        <p><strong>Matricle:</strong> <span id="resultMatricle">-</span></p>
+                        <p><strong>Status:</strong> <span class="status-badge present">Present</span></p>
+                        <p><strong>Date:</strong> <span id="resultDate">-</span></p>
+                        <p><strong>Time:</strong> <span id="resultTime">-</span></p>
+                    </div>
+                    <button class="btn-primary" onclick="resetScanner()">
+                        <i class="fas fa-redo"></i>
+                        Scan Another
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Courses Section -->
+        <div class="content" id="coursesSection" style="display: none;">
+            <div class="section-header">
+                <h3>My Courses</h3>
+            </div>
+            <div class="courses-grid" id="coursesGrid">
+                <div class="loading-card">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <p>Loading courses...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- History Section -->
+        <div class="content" id="historySection" style="display: none;">
+            <div class="section-header">
+                <h3>Attendance History</h3>
+            </div>
+            <div class="history-table-container">
+                <table class="history-table" id="historyTable">
+                    <thead>
+                        <tr>
+                            <th>Course</th>
+                            <th>Course Code</th>
+                            <th>Teacher</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyTableBody">
+                        <tr>
+                            <td colspan="5" class="loading">Loading attendance history...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Settings Section -->
+        <div class="content" id="settingsSection" style="display: none;">
+            <div class="section-header">
+                <h3>Account Settings</h3>
+            </div>
+            <div class="settings-container">
+                <div class="settings-card">
+                    <h4><i class="fas fa-user"></i> Profile Information</h4>
+                    <form id="profileForm">
+                        <div class="form-group">
+                            <label>Full Name</label>
+                            <input type="text" id="settingsFullName" placeholder="Enter full name">
+                        </div>
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" id="settingsEmail" disabled>
+                        </div>
+                        <div class="form-group">
+                            <label>Matricle Number</label>
+                            <input type="text" id="settingsMatricle" disabled>
+                        </div>
+                        <div class="form-group">
+                            <label>Department</label>
+                            <select id="settingsDepartment">
+                                <option value="Computer Science">Computer Science</option>
+                                <option value="Mathematics">Mathematics</option>
+                                <option value="Physics">Physics</option>
+                                <option value="Chemistry">Chemistry</option>
+                                <option value="Biology">Biology</option>
+                                <option value="Literature">Literature</option>
+                                <option value="Business">Business</option>
+                                <option value="Engineering">Engineering</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn-primary">Update Profile</button>
+                    </form>
+                </div>
+                
+                <div class="settings-card">
+                    <h4><i class="fas fa-lock"></i> Change Password</h4>
+                    <form id="passwordForm">
+                        <div class="form-group">
+                            <label>Current Password</label>
+                            <input type="password" id="currentPassword" placeholder="Enter current password">
+                        </div>
+                        <div class="form-group">
+                            <label>New Password</label>
+                            <input type="password" id="newPassword" placeholder="Enter new password">
+                        </div>
+                        <div class="form-group">
+                            <label>Confirm New Password</label>
+                            <input type="password" id="confirmPassword" placeholder="Confirm new password">
+                        </div>
+                        <button type="submit" class="btn-primary">Change Password</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Toast Container -->
+    <div id="toastContainer"></div>
+
+    <!-- QR Scanner Library -->
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+    <script src="js/student_dashboard.js"></script>
+</body>
+</html>
